@@ -1,0 +1,63 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Seat Review</title>
+<style>
+*{box-sizing:border-box}body{background:#0c121b;color:#eef5fc;font:16px/1.4 "Segoe UI",Arial,sans-serif;margin:auto;max-width:min(96vw,165vh);padding:2vh 1vw}
+header,.row,.controls,article,section{display:flex;align-items:center;gap:14px}header,article{justify-content:space-between}
+header{margin-bottom:2vh}strong{font-size:22px;letter-spacing:-.5px}small,.cap{color:#a7bbcd;font-size:12px;font-weight:600;letter-spacing:1.2px}
+b,a{color:#65e2c2}main{display:grid;grid-template-columns:1fr 27%;gap:18px}aside,article,.controls{background:#152231;border-radius:12px}
+#scene{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:10px;background:black;cursor:pointer}
+video{position:absolute;left:50%;top:50%;height:177.778%;width:56.25%;object-fit:fill}
+.frame{position:absolute;inset:0 50% 0 0;border:4px solid transparent;pointer-events:none}
+#f1{inset:0 0 0 50%}.frame.on{border-color:#ffb74d;box-shadow:inset 0 -70px 50px -40px #000b}
+.tag{position:absolute;display:none;bottom:10px;left:12px;background:#ffbd62;color:#271908;font-weight:700;padding:6px 12px;border-radius:6px;font-size:clamp(12px,1.2vw,21px)}
+.on .tag{display:block}
+section{margin:12px 0;gap:10px}article{width:50%;padding:12px 16px;border-left:4px solid #62dbbf}
+article.alert{background:#352a21;border-color:#ffbd62}article.alert b{color:#ffbd62}article b{display:block;font-size:clamp(17px,1.55vw,24px)}
+time{font-variant-numeric:tabular-nums;font-weight:600}article time{font-size:clamp(15px,1.6vw,26px);color:#ffbd62}
+aside{padding:16px}h2{margin:2px 0 12px;font-size:20px}button,select{border:0;background:#263a4e;color:white;border-radius:6px;font:inherit;font-weight:600;cursor:pointer;padding:7px 11px}
+button:hover,button:focus-visible{background:#38526c}#list{overflow:auto;max-height:55vh;margin:10px 0}#list button{display:flex;width:100%;text-align:left;background:transparent;align-items:center;gap:13px;border-top:1px solid #304052;border-radius:0;padding:10px 5px;font-size:14px}
+#list button.active,#list button:hover{background:#413322;color:#ffbd62}#list time{color:#ffbd62}#list small{display:block;font-size:11px}
+.controls{padding:10px;gap:10px;font-size:14px}#toggle{background:#66e1c2;color:#08261f;min-width:65px}
+input{width:100%;min-width:30px;accent-color:#66e1c2}p{font-size:14px;color:#a7bbcd}a{font-size:14px}
+@media(max-width:850px){main{display:block}aside{margin-top:10px}article{padding:6px;gap:2px}.controls{flex-wrap:wrap}input{order:5}header small{display:none}.tag{left:3px;padding:4px}}
+</style>
+<header><strong><b>Seat Review</b> &nbsp; / &nbsp; <span id=name></span></strong><small>TRAINING DEMONSTRATION &nbsp; · &nbsp; CNN + HMM &nbsp; / &nbsp; OFFLINE REPLAY</small><button id=full>Full screen</button></header>
+<main><div><div id=scene><video muted playsinline preload=auto id=v></video>
+<div id=f0 class=frame><div class=tag></div></div><div id=f1 class=frame><div class=tag></div></div></div>
+<section><article id=a0><div><small>SEAT 1</small><b></b></div><time></time></article><article id=a1><div><small>SEAT 2</small><b></b></div><time></time></article></section>
+<div class=controls><button id=toggle>Play</button><time id=now>00:00</time><input id=seek type=range aria-label="Playback time" min=0 max=1 step=.05 value=0><time id=end>00:00</time><select id=rate aria-label="Playback speed"><option value=".5">0.5×</option><option selected value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><button id=next>Next alert</button></div>
+<p>Space to play or pause &nbsp; · &nbsp; N for next alert &nbsp; · &nbsp; Left and right arrows skip five seconds</p></div>
+<aside><div class=cap>MODEL OUTPUT</div><h2 id=count></h2><div id=list></div><a href="events.csv">Events CSV</a> &nbsp; <a href="scores.csv">Frame scores</a><p>Amber highlights sustained movement for human review. Intent cannot be inferred.</p></aside></main>
+<script>
+const data={"name": "E-C", "angle": -90, "rows": [[2, "Lowered", 43.6, 45.8], [2, "Lowered", 51.6, 60.0], [2, "Lean", 79.2, 129.0], [1, "Reach", 102.4, 106.0], [1, "Lowered", 120.8, 136.2], [2, "Turn", 138.6, 170.4], [1, "Lean", 190.0, 205.8], [2, "Reach", 201.0, 219.8]]};
+const $=id=>document.getElementById(id), v=$('v'), seek=$('seek'),rows=data.rows;
+const words={Turn:'Head turn',Lean:'Leaning',Reach:'Reaching',Lowered:'Head lowered'};
+$('name').textContent=data.name;
+v.style.transform='translate(-50%,-50%) rotate('+data.angle+'deg)';
+v.src='../../raw/'+data.name+'.mp4';
+const clock=t=>[Math.floor(t/60),Math.floor(t%60)].map(n=>String(n).padStart(2,'0')).join(':');
+$('count').textContent=rows.length+' review intervals';
+function jump(t){v.currentTime=Math.max(0,t-2);v.play().catch(()=>{})}
+rows.forEach(([s,r,t,u])=>{let b=document.createElement('button');b.innerHTML='<time>'+clock(t)+'</time><div>'+words[r]+'<small>Seat '+s+' · '+(u-t).toFixed(1)+' s</small></div>';b.onclick=()=>jump(t);$('list').append(b)});
+function display(){
+ const t=v.currentTime;seek.value=t;$('now').textContent=clock(t);
+ for(let i=0;i<2;i++){
+ const row=rows.find(([s,r,a,b])=>s===i+1&&t>=a&&t<b),card=$('a'+i),frame=$('f'+i);
+ const elapsed=row?(t-row[2]).toFixed(1)+' s':'';
+ frame.classList.toggle('on',!!row);card.classList.toggle('alert',!!row);
+ frame.firstElementChild.textContent=row?'REVIEW  /  '+words[row[1]]:'';
+ card.querySelector('b').textContent=row?words[row[1]]:t<20?'Setting reference':'No alert';
+ card.querySelector('time').textContent=elapsed;
+ }
+ rows.forEach((r,j)=>$('list').children[j].classList.toggle('active',t>=r[2]&&t<r[3]));
+}
+v.onloadedmetadata=()=>{seek.max=v.duration;$('end').textContent=clock(v.duration);display()};
+v.onseeked=display;v.onplay=()=>$('toggle').textContent='Pause';v.onpause=()=>$('toggle').textContent='Play';
+setInterval(display,80);
+$('toggle').onclick=$('scene').onclick=()=>v.paused?v.play().catch(()=>{}):v.pause();
+$('next').onclick=()=>{let r=rows.find(x=>x[2]>v.currentTime+2.01)||rows[0];if(r)jump(r[2])};
+$('rate').onchange=e=>v.playbackRate=+e.target.value;seek.oninput=()=>v.currentTime=+seek.value;
+$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+document.onkeydown=e=>{if(e.target.tagName==='SELECT')return;
+if(e.code==='Space'){e.preventDefault();$('toggle').click()}if(e.code==='KeyN')$('next').click();
+if(e.code==='ArrowRight'||e.code==='ArrowLeft'){e.preventDefault();v.currentTime+=e.code==='ArrowRight'?5:-5}};
+</script></html>

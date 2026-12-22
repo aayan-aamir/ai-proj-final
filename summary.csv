@@ -1,0 +1,13 @@
+take,split,method,targets,alerts,matches,unmatched,missed,outside_seat_s,overlap_seat_s,label_seat_s
+E-A,fit,CNN,7,11,6,5,1,9.8,129.0,160.0
+E-A,fit,CNN+HMM,7,5,5,0,2,9.0,130.4,160.0
+E-D2,fit,CNN,10,13,10,3,0,0.0,130.4,150.0
+E-D2,fit,CNN+HMM,10,10,10,0,0,0.0,130.2,150.0
+E-E,fit,CNN,0,0,0,0,0,0.0,0.0,0.0
+E-E,fit,CNN+HMM,0,0,0,0,0,0.0,0.0,0.0
+E-C,fit,CNN,7,18,7,11,0,22.6,125.6,169.0
+E-C,fit,CNN+HMM,7,8,7,1,0,20.2,125.6,169.0
+E-B,outside fit,CNN,0,10,0,10,0,9.4,0.0,0.0
+E-B,outside fit,CNN+HMM,0,2,0,2,0,6.8,0.0,0.0
+E-F,outside fit,CNN,3,0,0,0,3,0.0,0.0,30.0
+E-F,outside fit,CNN+HMM,3,0,0,0,3,0.0,0.0,30.0
